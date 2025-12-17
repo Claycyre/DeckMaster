@@ -1,0 +1,30 @@
+﻿@model IEnumerable<DeckMaster.Models.Transaction>
+
+@{
+    ViewData["Title"] = "Transactions";
+}
+
+<h2>Transactions</h2>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Transaction ID</th>
+            <th>Amount</th>
+            <th>Payer Name</th>
+            <th>Transaction Date</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var tx in Model)
+        {
+            <tr>
+                <td>@tx.TransactionId</td>
+                <td>@tx.Amount</td>
+                <td>@tx.PayerName</td>
+                <td>@tx.TransactionDate.ToString("g")</td>
+            </tr>
+        }
+    </tbody>
+</table>
+

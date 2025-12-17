@@ -1,0 +1,24 @@
+﻿@model Microsoft.AspNetCore.Identity.IdentityUser
+
+@{
+    ViewData["Title"] = "Remove Role";
+}
+
+<h2>Remove Role from @Model.Email</h2>
+
+<form asp-action="RemoveRole" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="userId" value="@Model.Id" />
+    <div class="form-group">
+        <label for="roleName">Select Role</label>
+        <select name="roleName" class="form-control">
+            @foreach (var role in (IEnumerable<string>)ViewBag.Roles)
+            {
+                <option value="@role">@role</option>
+            }
+        </select>
+    </div>
+    <button type="submit" class="btn btn-danger">Remove Role</button>
+    <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+</form>
+

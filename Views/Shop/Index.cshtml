@@ -1,0 +1,99 @@
+﻿@model IEnumerable<ProductVM>
+@using DeckMaster.ViewModels;
+@inject IConfiguration Configuration
+
+@{
+
+    ViewData["Title"] = "Shop Page";
+
+}
+
+
+@{
+    var paypalClientId = Configuration["PayPal:ClientId"];
+    var currency = Configuration["PayPal:Currency"];
+}
+
+@foreach (var saleItem in Model)
+{
+    <div class="row">
+        <div class="col-sm-1 col-lg-1 col-xl-1"></div>
+        <div class="col-sm-2 col-lg-2 col-xl-2">
+            <!-- Product image -->
+            <img src="~/images/@saleItem.Image" alt="Pack of cards" style="max-width: 100%;" />
+
+            <!-- Price & currency -->
+            <div class="" style="color:#CC0000; font-size: 1.5em; text-align: center;">
+                <span>$</span>
+                <span id="itemPrice" data-value="@saleItem.Price">@saleItem.Price</span>
+                <span id="currency" data-value="@saleItem.Currency">@saleItem.Currency</span>
+            </div>
+
+            <!-- PayPal button container -->
+            <div style="max-width:250px; margin:0 auto;">
+                <div id="paypal-button-container"></div>
+            </div>
+        </div>
+
+        <!-- Product description -->
+        <div class="col-sm-8 col-lg-5 col-xl-6">
+            <div style="padding-top:20px;">@saleItem.Description</div>
+        </div>
+    </div>
+    <hr />
+}
+
+<!-- Login to Purchase button (still available if you want to enforce login first) -->
+<div class="row">
+    <div class="offset-2 col-sm-6">
+        <div class="form-group">
+            <button class="btn btn-primary"
+                    style="border-color:#6E0B14; background-color: #6E0B14;"
+                    onclick="location.href='@Url.Content("~/Identity/Account/Login")'">
+                Login to Purchase
+            </button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://www.paypal.com/sdk/js?client-id=@paypalClientId&currency=@currency"></script>
+    <script>
+        paypal.Buttons({
+            createOrder: function (data, actions) {
+                const price = document.getElementById('itemPrice').dataset.value;
+                const currency = document.getElementById('currency').dataset.value;
+                return actions.order.create({
+                    purchase_units: [{
+                        amount: {
+                            value: price,
+                            currency_code: currency
+                        }
+                    }]
+                });
+            },
+            onApprove: function (data, actions) {
+                return actions.order.capture().then(function (details) {
+                    window.location.href =
+                        '/Home/PayPalConfirmation?' +
+                        'TransactionId=' + encodeURIComponent(details.id) +
+                        '&Amount=' + encodeURIComponent(details.purchase_units[0].amount.value) +
+                        '&PayerName=' + encodeURIComponent(details.payer.name.given_name);
+                });
+            },
+            onCancel: function (data) {
+                alert('Transaction was cancelled.');
+            },
+            onError: function (err) {
+                alert('An error occurred during the transaction.');
+            },
+            style: {
+                layout: 'vertical',
+                color: 'blue',
+                shape: 'rect',
+                label: 'paypal'
+            }
+        }).render('#paypal-button-container');
+    </script>
+}
+

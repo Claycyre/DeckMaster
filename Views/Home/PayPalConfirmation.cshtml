@@ -1,0 +1,25 @@
+﻿@model DeckMaster.Models.PayPalConfirmation
+
+<h2>PayPal Confirmation</h2>
+
+@if (Model.PaymentSuccessful)
+{
+    <div>
+        <p>Thank you for your payment!</p>
+        <p>
+            <strong>Transaction ID:</strong>
+            @Model.TransactionId
+        </p>
+        <p>Confirmed for transaction <strong>@Model.TransactionId</strong>.</p>
+        <p>Amount: @Model.Amount @Model.Currency</p>
+        <p>Payer name: @Model.PayerName (@Model.PayerEmail)</p>
+        <p>Date: @Model.TransactionDate.ToString("g")</p>
+    </div>
+}
+else
+{
+    <div>
+        <p>Payment failed for transaction <strong>@Model.TransactionId</strong>.</p>
+        <p>Please try again or contact support if the issue persists.</p>
+    </div>
+}
